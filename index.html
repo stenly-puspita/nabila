@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nabila Lucu ✨</title>
+    <style>
+        /* --- FONTS --- */
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Patrick+Hand&display=swap');
+
+        /* --- RESET & DASAR --- */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            /* Latar belakang Soft Blue & Soft Yellow Gradient */
+            background: linear-gradient(120deg, #e0f7fa 0%, #fff9c4 100%);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            font-family: 'Fredoka', sans-serif; /* Font bulat lucu */
+            position: relative;
+        }
+
+        /* --- CONTAINER UTAMA --- */
+        #gameArea {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* --- GROUP YANG BERGERAK (WRAPPER) --- */
+        .target-wrapper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 100;
+            
+            /* Animasi perpindahan smooth */
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* --- INSTRUKSI AWAL (PANAH & TEKS) --- */
+        .intro-instruction {
+            position: absolute;
+            top: 50%; 
+            left: 100%; /* Di sebelah kanan love */
+            width: 200px;
+            transform: translateY(-50%);
+            pointer-events: none; /* Agar klik tembus ke wrapper */
+            opacity: 1;
+            transition: opacity 0.5s ease;
+            z-index: 200;
+            margin-left: 20px;
+        }
+
+        /* Teks "pencet aku cobaa" */
+        .intro-text {
+            font-family: 'Patrick Hand', cursive; /* Font tulisan tangan */
+            font-size: 1.8rem;
+            color: #5d4037; /* Coklat tua soft */
+            margin-bottom: 5px;
+            transform: rotate(-10deg);
+        }
+
+        /* Garis Panah (SVG) */
+        .arrow-svg {
+            width: 80px;
+            height: 80px;
+            fill: none;
+            stroke: #5d4037;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-dasharray: 5, 5; /* Garis putus-putus estetik */
+            transform: rotate(180deg) scaleX(-1); /* Memutar panah agar menunjuk ke kiri */
+        }
+
+        /* Class untuk menghilangkan instruksi setelah klik pertama */
+        .hide-intro {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* --- FOTO BENTUK LOVE --- */
+        .heart-photo {
+            width: 280px;
+            height: 280px;
+            position: relative;
+            
+            /* Clip Path Love */
+            clip-path: url(#heartClipSVG);
+            
+            /* Styling Estetik */
+            background-color: #fff;
+            /* Shadow biru & kuning soft */
+            filter: drop-shadow(0 10px 20px rgba(135, 206, 250, 0.6));
+            transition: transform 0.2s;
+        }
+
+        .heart-photo:active {
+            transform: scale(0.9);
+        }
+
+        .photo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.05); 
+        }
+
+        /* --- BALON TEKS EJEKAN (Awalnya Sembunyi) --- */
+        .chat-bubble {
+            margin-top: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 12px 25px;
+            border-radius: 50px;
+            border: 2px solid #81d4fa; /* Border Biru Soft */
+            color: #555;
+            font-weight: 600;
+            font-size: 1.1rem;
+            min-width: 120px;
+            text-align: center;
+            white-space: nowrap;
+            box-shadow: 0 5px 15px rgba(129, 212, 250, 0.3);
+            
+            opacity: 0; /* Hidden di awal, muncul setelah klik pertama */
+            transform: scale(0);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Class agar bubble muncul */
+        .show-bubble {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* --- JUDUL BAWAH --- */
+        .footer-title {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(5px);
+            padding: 10px 30px;
+            border-radius: 30px;
+            border: 1px solid #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: #fbc02d; /* Kuning agak gelap */
+            text-shadow: 1px 1px 0px #fff;
+            letter-spacing: 2px;
+        }
+
+        /* --- BACKGROUND ANIMATION --- */
+        .bg-element {
+            position: absolute;
+            top: -10%;
+            z-index: 1;
+            animation: floatDown linear infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes floatDown {
+            to { transform: translateY(120vh) rotate(360deg); }
+        }
+
+        /* --- RESPONSIVE (HP) --- */
+        @media (max-width: 768px) {
+            .heart-photo {
+                width: 200px;
+                height: 200px;
+            }
+            /* Di HP, instruksi ditaruh di bawah agar tidak kepotong layar */
+            .intro-instruction {
+                top: auto;
+                bottom: -90px;
+                left: 50%;
+                transform: translateX(-50%);
+                text-align: center;
+                margin-left: 0;
+            }
+            .intro-text {
+                font-size: 1.5rem;
+                transform: rotate(0deg);
+            }
+            .arrow-svg {
+                transform: rotate(90deg) scaleX(1); /* Panah menunjuk ke atas */
+                width: 50px;
+                height: 50px;
+            }
+            h1 { font-size: 1.5rem; }
+        }
+
+        .svg-defs { position: absolute; width: 0; height: 0; }
+    </style>
+</head>
+<body>
+
+    <svg class="svg-defs">
+        <defs>
+            <clipPath id="heartClipSVG" clipPathUnits="objectBoundingBox">
+                <path d="M0.5,0.928 C0.5,0.928 0.125,0.684 0.042,0.452 C-0.035,0.238 0.127,-0.066 0.398,0.017 C0.5,0.049 0.5,0.049 0.5,0.049 C0.5,0.049 0.5,0.049 0.602,0.017 C0.873,-0.066 1.035,0.238 0.958,0.452 C0.875,0.684 0.5,0.928 0.5,0.928 Z" />
+            </clipPath>
+        </defs>
+    </svg>
+
+    <div id="gameArea">
+        
+        <div class="target-wrapper" id="targetBtn" onclick="handleClick()">
+            
+            <div class="intro-instruction" id="introMsg">
+                <div class="intro-text">pencet aku cobaa</div>
+                <svg class="arrow-svg" viewBox="0 0 100 100">
+                    <path d="M10,90 Q50,10 90,50" fill="none" />
+                    <path d="M90,50 L80,40 M90,50 L80,60" fill="none" /> </svg>
+            </div>
+
+            <div class="heart-photo">
+                <img src="nabilaweb.jpg" alt="Nabila" class="photo-img">
+            </div>
+            
+            <div class="chat-bubble" id="textBubble">Mulai!</div>
+        </div>
+
+        <div class="footer-title">
+            <h1>NABILA LUCU ✨</h1>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DATA EJEKAN ---
+        const kataEjekan = [
+            "Eits gak kena! 😜",
+            "Wleee meleset! 😝",
+            "Kurang cepet! 🐢",
+            "Coba lagi dong! 😂",
+            "Tangkap aku! 🏃‍♀️",
+            "Disini lho! 👇",
+            "Hampir aja! 🤏",
+            "Ayo semangat! 💪",
+            "Nabila lariii~ 💨",
+            "Belum kenaaa~ 🤣"
+        ];
+
+        const target = document.getElementById('targetBtn');
+        const bubble = document.getElementById('textBubble');
+        const intro = document.getElementById('introMsg');
+        
+        let isFirstClick = true;
+
+        function handleClick() {
+            // 1. Jika ini klik pertama, hilangkan instruksi
+            if (isFirstClick) {
+                intro.classList.add('hide-intro'); // Hilangkan panah
+                bubble.classList.add('show-bubble'); // Munculkan bubble teks
+                isFirstClick = false;
+            }
+
+            pindahPosisi();
+        }
+
+        function pindahPosisi() {
+            // Ganti Teks
+            const randomText = kataEjekan[Math.floor(Math.random() * kataEjekan.length)];
+            bubble.innerText = randomText;
+
+            // Hitung Posisi Aman
+            const rect = target.getBoundingClientRect();
+            // Lebar/Tinggi elemen saat ini
+            const w = rect.width; 
+            const h = rect.height; 
+            
+            const maxX = window.innerWidth - w - 30;
+            const maxY = window.innerHeight - h - 80; // Minus area judul bawah
+
+            const randomX = Math.floor(Math.random() * (maxX - 30)) + 30;
+            const randomY = Math.floor(Math.random() * (maxY - 30)) + 30;
+
+            // Reset transform agar posisi absolute bekerja
+            target.style.transform = "translate(0,0)";
+            target.style.left = randomX + "px";
+            target.style.top = randomY + "px";
+        }
+
+        // --- HUJAN ELEMENT BACKGROUND (Kuning & Biru) ---
+        function createRain() {
+            const el = document.createElement('div');
+            el.classList.add('bg-element');
+            
+            // Emoji Kuning & Biru
+            const items = ['💛', '💙', '✨', '☁️', '🌼', '🦋'];
+            el.innerText = items[Math.floor(Math.random() * items.length)];
+            
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.fontSize = Math.random() * 25 + 10 + 'px';
+            el.style.animationDuration = Math.random() * 4 + 3 + 's';
+            
+            document.body.appendChild(el);
+            setTimeout(() => { el.remove(); }, 7000);
+        }
+
+        setInterval(createRain, 400);
+
+    </script>
+</body>
+</html>
